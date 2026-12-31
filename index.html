@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>座號分組板</title>
+<meta name="claude:search" content="座號分組板：輸入學生座號後，用拖曳方式把座號磁鐵分到各組，並可為組別命名。適合老師做課堂分組。">
+<style>
+:root{color-scheme:light;--bg:#d8f3f8;--board:#fff;--ink:#07324f;--mute:#3f6a80;--line:#a5d8e6;--chip:#ffe08a;--chipink:#07324f;--act:#0077a8;--actink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#04202f;--board:#0a3348;--ink:#e3f8fc;--mute:#9cc9d8;--line:#1d5a75;--act:#4fd1e8;--actink:#03222c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#04202f;--board:#0a3348;--ink:#e3f8fc;--mute:#9cc9d8;--line:#1d5a75;--act:#4fd1e8;--actink:#03222c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:960px;margin:auto;padding:20px 16px}
+h1{margin:0 0 12px;font-size:1.6rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,button{font:inherit;color:inherit;border-radius:8px;border:1px solid var(--line);background:var(--board);padding:8px 12px}
+#nums{flex:1;min-width:200px}
+button{cursor:pointer}
+button.main{background:var(--act);color:var(--actink);border-color:var(--act)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.hint{color:var(--mute);font-size:.875rem;margin:6px 0 16px;min-height:1.5em}
+.zone{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:68px;padding:10px}
+.box{background:var(--board);border:2px solid var(--line);border-radius:12px}
+.box.over{border-color:var(--act);border-style:dashed}
+.head{display:flex;gap:6px;align-items:center;padding:8px 10px 0}
+.head input{flex:1;min-width:0;font-weight:700;border-color:transparent;border-bottom-color:var(--line);border-radius:0;padding:4px}
+.head span{color:var(--mute);white-space:nowrap}
+.head button{border:0;padding:4px 8px}
+#groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
+.chip{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--chipink);font-weight:700;border:0;padding:0;box-shadow:0 3px 0 #e59a52;touch-action:none;user-select:none;cursor:grab}
+.chip.ghost{position:fixed;pointer-events:none;z-index:9;transform:translate(-50%,-50%) scale(1.15)}
+.bar{margin-top:16px;justify-content:space-between}
+h1{color:var(--act);font-size:2rem}
+button.main{font-weight:700}
+#groups .box{--c:#0096c7;border-color:var(--c);border-top-width:10px;background:color-mix(in srgb,var(--c) 14%,var(--board))}
+#groups .box:nth-child(6n+2){--c:#14b8a6}
+#groups .box:nth-child(6n+3){--c:#ff7f6e}
+#groups .box:nth-child(6n+4){--c:#3b6fd4}
+#groups .box:nth-child(6n+5){--c:#e9b44c}
+#groups .box:nth-child(6n){--c:#5aa9e6}
+#groups .box.over,.box.over{border-style:dashed;border-color:var(--act)}
+main{padding-bottom:90px}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:70px;pointer-events:none;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='70'%3E%3Cpath d='M0 35Q60 0 120 35T240 35V70H0Z' fill='%230096c7'/%3E%3C/svg%3E") repeat-x;animation:wave 6s linear infinite}
+@keyframes wave{to{background-position-x:240px}}
+.zone .chip{animation:bob 2.4s ease-in-out infinite alternate}
+.zone .chip:nth-child(3n+2){animation-delay:-.8s}
+.zone .chip:nth-child(3n){animation-delay:-1.6s}
+@keyframes bob{from{translate:0 -3px}to{translate:0 3px}}
+.zone .chip.pop{animation:pop .45s ease-out}
+@keyframes pop{0%{scale:1.5}60%{scale:.85}100%{scale:1}}
+button{transition:scale .15s}
+button:hover{scale:1.06}
+@media (prefers-reduced-motion:reduce){body::after,.zone .chip,.zone .chip.pop{animation:none}button{transition:none}}
+.chip{width:68px;height:42px;padding:0 6px 0 0;border-radius:40%;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 42'%3E%3Cpath d='M46 21L67 5Q61 21 67 37Z' fill='%23ff8a3d'/%3E%3Cellipse cx='28' cy='21' rx='26' ry='19' fill='%23ffb347'/%3E%3Ccircle cx='10' cy='17' r='3' fill='%2307324f'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+main{padding-bottom:130px}
+body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:110px;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='110' fill='none' stroke-linecap='round'%3E%3Cpath d='M45 110V45M45 80Q20 75 20 55M45 65Q70 60 68 35' stroke='%23ff6f61' stroke-width='11'/%3E%3Cpath d='M120 110Q100 80 118 55T114 25M132 110Q148 85 136 65' stroke='%232fb380' stroke-width='7'/%3E%3Cpath d='M205 110V60M205 90Q180 85 182 65M205 80Q232 75 230 50' stroke='%23b470e0' stroke-width='10'/%3E%3Cg fill='%23ffa94d'%3E%3Ccircle cx='265' cy='100' r='22'/%3E%3Ccircle cx='285' cy='108' r='18'/%3E%3C/g%3E%3Cpath d='M0 108Q75 92 150 106T300 108V110H0Z' fill='%23e9c985'/%3E%3C/svg%3E") repeat-x bottom}
+#groups{gap:18px}
+#groups .box{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--board);border:4px solid color-mix(in srgb,var(--c) 55%,#cdeefa);border-top:12px solid var(--c);border-radius:10px 10px 48px 48px;box-shadow:inset 0 -5px 12px color-mix(in srgb,var(--c) 30%,transparent)}
+#groups .head{padding-bottom:6px}
+#groups .zone{flex:1;min-height:150px;margin-top:4px;padding:22px 16px 30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='12'%3E%3Cpath d='M0 6Q20 0 40 6T80 6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") repeat-x top,radial-gradient(ellipse at 50% 108%,#e9c985 0 24%,transparent 25%),linear-gradient(color-mix(in srgb,#38bdf8 30%,transparent),color-mix(in srgb,#0369a1 45%,transparent));animation:tank 7s linear infinite}
+@keyframes tank{from{background-position:0 0,0 0,0 0}to{background-position:240px 0,0 0,0 0}}
+#groups .box::after{content:"";position:absolute;left:8px;top:70px;bottom:40px;width:6px;border-radius:6px;background:#fff;opacity:.45;pointer-events:none}
+#groups .box.over{border-style:dashed;border-color:var(--act)}
+@media (prefers-reduced-motion:reduce){#groups .zone{animation:none}}
+.chip{width:74px;height:48px;font-size:1.05rem}
+.chip.ghost{transform:translate(-50%,-75%) scale(1.5)}
+</style>
+</head>
+<body>
+<main>
+<h1>座號分組板</h1>
+<div class="row">
+<input id="nums" aria-label="學生座號" placeholder="例如：1-30, 32, 35">
+<button class="main" id="apply">更新座號</button>
+</div>
+<p class="hint" id="msg">用逗號或空格分隔，連續座號可寫成 1-30。</p>
+<section class="box" data-g="pool">
+<div class="head"><strong style="flex:1">尚未分組</strong><span id="poolN"></span></div>
+<div class="zone" id="pool"></div>
+</section>
+<div class="row bar">
+<button class="main" id="add">新增組別</button>
+<button id="reset">全部退回未分組</button>
+</div>
+<div id="groups"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), KEY='seat-groups';
+let S={text:'',students:[],groups:[1,2,3,4].map(i=>({id:i,name:'第 '+i+' 組'})),at:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.groups)S=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+function parse(t){
+  const set=new Set(), bad=[];
+  t.replace(/\s*[-~～－]\s*/g,'-').split(/[\s,，、;；]+/).filter(Boolean).forEach(p=>{
+    const m=p.match(/^(\d{1,3})(?:-(\d{1,3}))?$/);
+    if(!m){bad.push(p);return}
+    const a=+m[1], b=+(m[2]||a);
+    for(let n=Math.min(a,b);n<=Math.max(a,b);n++)set.add(n);
+  });
+  return {list:[...set].sort((a,b)=>a-b),bad};
+}
+
+function chip(n){
+  const c=document.createElement('button');
+  c.className='chip';c.textContent=n;c.title='拖曳到組別';
+  const [body,tail,color]=[
+    ['M2 21C10-4 46-4 54 21C46 46 10 46 2 21Z','M50 21L67 5Q61 21 67 37Z','#ffb347'],
+    ['M2 21C8 6 40 2 56 21C40 40 8 36 2 21Z','M52 21L68 8L62 21L68 34Z','#7fd6f5'],
+    ['M3 21C3-3 52-3 52 21C52 45 3 45 3 21Z','M49 21Q70-2 66 21Q70 44 49 21Z','#ff9bb3'],
+    ['M2 21L24 3Q44 3 55 21Q44 39 24 39Z','M51 21L67 3V39Z','#b6e65c'],
+    ['M2 24Q14 0 36 4L56 21Q40 44 14 37Z','M52 21Q68 4 66 12L60 21L66 30Q68 38 52 21Z','#c9a7ff']
+  ][n%5];
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 42'><path d='${tail}' fill='${color}' stroke='#07324f' stroke-opacity='.35'/><path d='${body}' fill='${color}' stroke='#07324f' stroke-opacity='.35'/><circle cx='12' cy='17' r='5.5' fill='#fff'/><circle cx='11.5' cy='17.5' r='3.8' fill='#07324f'/><circle cx='10' cy='16' r='1.6' fill='#fff'/><ellipse cx='13' cy='27' rx='4.5' ry='2.8' fill='#ff5c8a' opacity='.55'/><path d='M4 24Q7 28 10 25' fill='none' stroke='#07324f' stroke-width='1.6' stroke-linecap='round'/></svg>`;
+  const url=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+  c.style.backgroundImage=url(svg);
+  const wag=matchMedia('(prefers-reduced-motion:reduce)').matches?'':`<animateTransform attributeName='transform' type='rotate' values='-18 52 21;18 52 21;-18 52 21' dur='0.18s' repeatCount='indefinite'/>`;
+  c.dataset.held=url(svg.replace("stroke-opacity='.35'/>",`stroke-opacity='.35'>${wag}</path>`).replace("r='5.5'","r='8'").replace("r='3.8'","r='6'").replace("r='1.6'","r='2.6'"));
+  c.onpointerdown=e=>drag(e,n,c);
+  return c;
+}
+
+function render(){
+  const box=$('#groups');box.innerHTML='';
+  S.groups.forEach(g=>{
+    const el=document.createElement('section');
+    el.className='box';el.dataset.g=g.id;
+    el.innerHTML='<div class="head"><input aria-label="組別名稱"><span></span><button aria-label="刪除組別">✕</button></div><div class="zone"></div>';
+    const name=el.querySelector('input');
+    name.value=g.name;
+    name.oninput=()=>{g.name=name.value;save()};
+    el.querySelector('button').onclick=()=>{
+      S.groups=S.groups.filter(x=>x!==g);
+      S.students.forEach(n=>{if(S.at[n]===g.id)delete S.at[n]});
+      render();
+    };
+    const mine=S.students.filter(n=>S.at[n]===g.id);
+    el.querySelector('span').textContent=mine.length+' 人';
+    el.querySelector('.zone').append(...mine.map(chip));
+    box.append(el);
+  });
+  const free=S.students.filter(n=>!S.at[n]);
+  $('#pool').replaceChildren(...free.map(chip));
+  $('#poolN').textContent=free.length+' 人';
+  save();
+}
+
+function drag(e,n,c){
+  if(e.button)return;
+  e.preventDefault();
+  const g=c.cloneNode(true);g.classList.add('ghost');g.style.backgroundImage=g.dataset.held;document.body.append(g);
+  c.style.opacity=.3;
+  let over=null,y=e.clientY,x=e.clientX;
+  const update=()=>{
+    g.style.left=x+'px';g.style.top=y+'px';
+    over?.classList.remove('over');
+    over=document.elementFromPoint(x,y)?.closest('.box');
+    over?.classList.add('over');
+  };
+  const move=ev=>{x=ev.clientX;y=ev.clientY;update()};
+  const timer=setInterval(()=>{
+    const d=y<60?-12:y>innerHeight-60?12:0;
+    if(d){scrollBy(0,d);update()}
+  },30);
+  const end=ev=>{
+    clearInterval(timer);
+    removeEventListener('pointermove',move);
+    removeEventListener('pointerup',end);
+    removeEventListener('pointercancel',end);
+    g.remove();
+    if(ev.type==='pointerup'&&over){
+      if(over.dataset.g==='pool')delete S.at[n];
+      else S.at[n]=+over.dataset.g;
+    }
+    over?.classList.remove('over');
+    render();
+    [...document.querySelectorAll('.zone .chip')].find(el=>el.textContent===String(n))?.classList.add('pop');
+  };
+  addEventListener('pointermove',move);
+  addEventListener('pointerup',end);
+  addEventListener('pointercancel',end);
+  update();
+}
+
+function apply(){
+  const {list,bad}=parse($('#nums').value);
+  if(bad.length){$('#msg').textContent='看不懂「'+bad.join('、')+'」，請只輸入數字或範圍（例如 1-30）。';return}
+  S.text=$('#nums').value;S.students=list;
+  Object.keys(S.at).forEach(n=>{if(!list.includes(+n))delete S.at[n]});
+  $('#msg').textContent='目前共 '+list.length+' 位學生。';
+  render();
+}
+$('#apply').onclick=apply;
+$('#nums').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)apply()};
+$('#add').onclick=()=>{
+  const id=Math.max(0,...S.groups.map(g=>g.id))+1;
+  S.groups.push({id,name:'第 '+(S.groups.length+1)+' 組'});render();
+};
+$('#reset').onclick=()=>{S.at={};render()};
+$('#nums').value=S.text;
+render();
+</script>
+</body>
+</html>
