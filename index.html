@@ -6,85 +6,234 @@
 <title>座號分組板</title>
 <meta name="claude:search" content="座號分組板：輸入學生座號後，用拖曳方式把座號磁鐵分到各組，並可為組別命名。適合老師做課堂分組。">
 <style>
-:root{color-scheme:light;--bg:#d8f3f8;--board:#fff;--ink:#07324f;--mute:#3f6a80;--line:#a5d8e6;--chip:#ffe08a;--chipink:#07324f;--act:#0077a8;--actink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#04202f;--board:#0a3348;--ink:#e3f8fc;--mute:#9cc9d8;--line:#1d5a75;--act:#4fd1e8;--actink:#03222c}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#04202f;--board:#0a3348;--ink:#e3f8fc;--mute:#9cc9d8;--line:#1d5a75;--act:#4fd1e8;--actink:#03222c}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
-main{max-width:960px;margin:auto;padding:20px 16px}
-h1{margin:0 0 12px;font-size:1.6rem}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-input,button{font:inherit;color:inherit;border-radius:8px;border:1px solid var(--line);background:var(--board);padding:8px 12px}
-#nums{flex:1;min-width:200px}
-button{cursor:pointer}
-button.main{background:var(--act);color:var(--actink);border-color:var(--act)}
-:focus-visible{outline:3px solid var(--act);outline-offset:2px}
-.hint{color:var(--mute);font-size:.875rem;margin:6px 0 16px;min-height:1.5em}
-.zone{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:68px;padding:10px}
-.box{background:var(--board);border:2px solid var(--line);border-radius:12px}
-.box.over{border-color:var(--act);border-style:dashed}
-.head{display:flex;gap:6px;align-items:center;padding:8px 10px 0}
-.head input{flex:1;min-width:0;font-weight:700;border-color:transparent;border-bottom-color:var(--line);border-radius:0;padding:4px}
-.head span{color:var(--mute);white-space:nowrap}
-.head button{border:0;padding:4px 8px}
-#groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
-.chip{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--chipink);font-weight:700;border:0;padding:0;box-shadow:0 3px 0 #e59a52;touch-action:none;user-select:none;cursor:grab}
-.chip.ghost{position:fixed;pointer-events:none;z-index:9;transform:translate(-50%,-50%) scale(1.15)}
-.bar{margin-top:16px;justify-content:space-between}
-h1{color:var(--act);font-size:2rem}
-button.main{font-weight:700}
-#groups .box{--c:#0096c7;border-color:var(--c);border-top-width:10px;background:color-mix(in srgb,var(--c) 14%,var(--board))}
-#groups .box:nth-child(6n+2){--c:#14b8a6}
-#groups .box:nth-child(6n+3){--c:#ff7f6e}
-#groups .box:nth-child(6n+4){--c:#3b6fd4}
-#groups .box:nth-child(6n+5){--c:#e9b44c}
-#groups .box:nth-child(6n){--c:#5aa9e6}
-#groups .box.over,.box.over{border-style:dashed;border-color:var(--act)}
-main{padding-bottom:90px}
-body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:70px;pointer-events:none;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='70'%3E%3Cpath d='M0 35Q60 0 120 35T240 35V70H0Z' fill='%230096c7'/%3E%3C/svg%3E") repeat-x;animation:wave 6s linear infinite}
-@keyframes wave{to{background-position-x:240px}}
-.zone .chip{animation:bob 2.4s ease-in-out infinite alternate}
-.zone .chip:nth-child(3n+2){animation-delay:-.8s}
-.zone .chip:nth-child(3n){animation-delay:-1.6s}
-@keyframes bob{from{translate:0 -3px}to{translate:0 3px}}
-.zone .chip.pop{animation:pop .45s ease-out}
-@keyframes pop{0%{scale:1.5}60%{scale:.85}100%{scale:1}}
-button{transition:scale .15s}
-button:hover{scale:1.06}
-@media (prefers-reduced-motion:reduce){body::after,.zone .chip,.zone .chip.pop{animation:none}button{transition:none}}
-.chip{width:68px;height:42px;padding:0 6px 0 0;border-radius:40%;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 42'%3E%3Cpath d='M46 21L67 5Q61 21 67 37Z' fill='%23ff8a3d'/%3E%3Cellipse cx='28' cy='21' rx='26' ry='19' fill='%23ffb347'/%3E%3Ccircle cx='10' cy='17' r='3' fill='%2307324f'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-main{padding-bottom:130px}
-body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:110px;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='110' fill='none' stroke-linecap='round'%3E%3Cpath d='M45 110V45M45 80Q20 75 20 55M45 65Q70 60 68 35' stroke='%23ff6f61' stroke-width='11'/%3E%3Cpath d='M120 110Q100 80 118 55T114 25M132 110Q148 85 136 65' stroke='%232fb380' stroke-width='7'/%3E%3Cpath d='M205 110V60M205 90Q180 85 182 65M205 80Q232 75 230 50' stroke='%23b470e0' stroke-width='10'/%3E%3Cg fill='%23ffa94d'%3E%3Ccircle cx='265' cy='100' r='22'/%3E%3Ccircle cx='285' cy='108' r='18'/%3E%3C/g%3E%3Cpath d='M0 108Q75 92 150 106T300 108V110H0Z' fill='%23e9c985'/%3E%3C/svg%3E") repeat-x bottom}
-#groups{gap:18px}
-#groups .box{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--board);border:4px solid color-mix(in srgb,var(--c) 55%,#cdeefa);border-top:12px solid var(--c);border-radius:10px 10px 48px 48px;box-shadow:inset 0 -5px 12px color-mix(in srgb,var(--c) 30%,transparent)}
-#groups .head{padding-bottom:6px}
-#groups .zone{flex:1;min-height:150px;margin-top:4px;padding:22px 16px 30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='12'%3E%3Cpath d='M0 6Q20 0 40 6T80 6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") repeat-x top,radial-gradient(ellipse at 50% 108%,#e9c985 0 24%,transparent 25%),linear-gradient(color-mix(in srgb,#38bdf8 30%,transparent),color-mix(in srgb,#0369a1 45%,transparent));animation:tank 7s linear infinite}
-@keyframes tank{from{background-position:0 0,0 0,0 0}to{background-position:240px 0,0 0,0 0}}
-#groups .box::after{content:"";position:absolute;left:8px;top:70px;bottom:40px;width:6px;border-radius:6px;background:#fff;opacity:.45;pointer-events:none}
-#groups .box.over{border-style:dashed;border-color:var(--act)}
-@media (prefers-reduced-motion:reduce){#groups .zone{animation:none}}
-.chip{width:74px;height:48px;font-size:1.05rem}
-.chip.ghost{transform:translate(-50%,-75%) scale(1.5)}
+:root {
+  color-scheme: light;
+  --bg:#f3f4ee; --board:#fffef8; --ink:#1d3830; --muted:#51665d;
+  --line:#cbd6c8; --action:#244d3e; --action-text:#fffdf2; --focus:#387a66;
+  --pool:#eaf0e6; --accent:#f7c96c; --shadow:#203c2c14;
+}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme:dark;
+    --bg:#12231e; --board:#20372e; --ink:#edf4e9; --muted:#b8cdc1;
+    --line:#506b5f; --action:#e9cc86; --action-text:#20382d; --focus:#f7d68c;
+    --pool:#233b31; --shadow:#0004;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#12231e; --board:#20372e; --ink:#edf4e9; --muted:#b8cdc1;
+  --line:#506b5f; --action:#e9cc86; --action-text:#20382d; --focus:#f7d68c;
+  --pool:#233b31; --shadow:#0004;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif }
+main { max-width:1160px; margin:auto; padding:max(22px,env(safe-area-inset-top)) clamp(13px,4vw,32px) max(34px,env(safe-area-inset-bottom)) }
+.hero {
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+  padding:clamp(19px,4vw,35px); border-radius:22px 22px 7px 7px;
+  color:#fffbea; background:
+    radial-gradient(circle at 85% 30%,#d2e7cc13 0 2px,transparent 2px) 0 0/16px 16px,
+    linear-gradient(115deg,#1f4538,#2c5948);
+}
+h1,h2,p { margin:0 }
+h1 { font-size:clamp(29px,6vw,54px); letter-spacing:-.035em; line-height:1.15 }
+.hero p { margin-top:8px; color:#e0ecdc }
+.magnets { display:flex; align-items:center; gap:9px; padding-right:8px }
+.magnets span {
+  display:grid; place-items:center; width:clamp(37px,6vw,62px); aspect-ratio:1;
+  background:#f5cd79; color:#20362d; border:1px solid #20362d;
+  border-radius:14px; box-shadow:0 5px #18392f; font-size:clamp(17px,3vw,25px);
+  font-weight:850; transform:rotate(-12deg) translateY(4px);
+}
+.magnets span:nth-child(2) { background:#b1d8bf; transform:rotate(7deg) translateY(-7px) }
+.magnets span:nth-child(3) { background:#eeb39f; transform:rotate(-5deg) translateY(6px) }
+.controls { background:var(--board); border:1px solid var(--line); border-radius:7px 7px 16px 16px; margin:8px 0 20px; padding:clamp(13px,3vw,21px) }
+label { display:block; margin-bottom:6px; font-weight:750 }
+.row { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+input,button { font:inherit; color:inherit }
+input, .action { min-height:44px; border:1px solid var(--line); border-radius:9px; background:var(--board); padding:8px 13px }
+#nums { flex:1 1 220px; min-width:0 }
+input::placeholder { color:var(--muted) }
+button { cursor:pointer }
+button.main { background:var(--action); color:var(--action-text); border-color:var(--action); font-weight:750 }
+.action:hover { filter:brightness(.94) }
+:focus-visible { outline:3px solid var(--focus); outline-offset:3px }
+.hint { color:var(--muted); font-size:.875rem; margin-top:7px; overflow-wrap:anywhere }
+.box { background:var(--board); border:1px solid var(--line); border-radius:14px; box-shadow:0 4px 10px var(--shadow) }
+.pool-box { background:var(--pool); border:1px dashed color-mix(in srgb,var(--line),var(--muted) 30%) }
+.head { display:flex; gap:8px; align-items:center; padding:10px 12px 7px; min-width:0 }
+.head strong { flex:1 }
+.head input { flex:1; min-width:0; font-weight:800; border-color:transparent; background:transparent; min-height:36px; padding:4px 6px }
+.head input:hover,.head input:focus { border-color:var(--line); background:var(--board) }
+.count { padding:3px 8px; border-radius:999px; font-size:.8rem; font-weight:750; white-space:nowrap; background:var(--pool); color:var(--ink) }
+.pool-box .count { background:var(--board) }
+.remove-group { display:grid; place-items:center; min-width:32px; min-height:36px; border:0; border-radius:7px; background:none; color:var(--muted) }
+.remove-group:hover { background:var(--pool); color:var(--ink) }
+.zone { display:flex; flex-wrap:wrap; gap:9px; align-content:flex-start; min-height:106px; padding:11px 13px 17px }
+#pool { min-height:75px }
+.zone:empty::before { content:"拖曳座號到這裡"; padding:10px 4px; color:var(--muted); font-size:.875rem }
+#pool:empty::before { content:"這裡會顯示尚未分組的座號" }
+.box.over { outline:3px dashed var(--focus); outline-offset:-3px; background:var(--pool) }
+.group-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:24px 0 12px }
+h2 { font-size:clamp(19px,3vw,24px); letter-spacing:-.02em }
+#groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,238px),1fr)); gap:13px }
+#groups .box {
+  --group:#527b5e;
+  position:relative;
+  padding:13px 3px;
+  border:3px solid var(--group);
+  border-radius:9px;
+}
+#groups .box:nth-child(5n+2) { --group:#a66552 }
+#groups .box:nth-child(5n+3) { --group:#626f9a }
+#groups .box:nth-child(5n+4) { --group:#8e6b3b }
+#groups .box:nth-child(5n) { --group:#85617e }
+#groups .box::before,#groups .box::after {
+  content:"";
+  position:absolute;
+  inset-inline:0;
+  height:13px;
+  pointer-events:none;
+  background:
+    linear-gradient(transparent 5px,var(--group) 5px 7px,transparent 7px 10px,var(--group) 10px 12px,transparent 12px),
+    linear-gradient(90deg,transparent 0 7px,var(--group) 7px 10px,transparent 10px) bottom left/17px 10px repeat-x,
+    radial-gradient(ellipse at 8.5px 3px,var(--group) 0 1.5px,transparent 1.7px) top left/17px 3px repeat-x;
+}
+#groups .box::before { top:0 }
+#groups .box::after { bottom:0 }
+.zone { column-gap:16px; row-gap:23px; padding:22px 23px 22px 13px }
+.chip {
+  --magnet:#f3c99b; --edge:#8e654c; --inner:#e69e91;
+  position:relative; isolation:isolate; display:grid; place-items:center;
+  min-width:46px; min-height:44px; padding:0 6px; border:1px solid var(--edge);
+  border-radius:13px; background:var(--magnet); color:#26352c; box-shadow:0 3px var(--edge);
+  font-weight:850; font-size:1.08rem; font-variant-numeric:tabular-nums;
+  touch-action:none; user-select:none; cursor:grab;
+}
+#groups .zone { position:relative }
+#groups .zone.is-roaming .chip { position:absolute; width:46px; height:44px }
+.chip-number { position:relative; z-index:1 }
+.chip-ear,.chip-tail,.chip-paw { position:absolute; pointer-events:none }
+.chip-paw {
+  bottom:-8px;
+  width:10px;
+  height:9px;
+  border:1px solid var(--edge);
+  border-radius:4px 4px 5px 5px;
+  background:color-mix(in srgb,var(--magnet) 76%,var(--edge));
+  box-shadow:0 1px var(--edge);
+  transform-origin:50% 0;
+}
+.chip-paw.left { left:8px }
+.chip-paw.right { right:8px }
+.chip.is-walking .chip-paw { animation:paw-step .42s ease-in-out infinite }
+.chip.is-walking .chip-paw.right { animation-delay:-.21s }
+@keyframes paw-step {
+  0%,100% { transform:translate(0,0) rotate(-10deg) }
+  25% { transform:translate(2px,-3px) rotate(-21deg) }
+  50% { transform:translate(3px,0) rotate(12deg) }
+  75% { transform:translate(-2px,0) rotate(17deg) }
+}
+.chip-ear {
+  bottom:calc(100% - 4px);
+  width:13px;
+  height:13px;
+  background:var(--magnet);
+  border:1px solid var(--edge);
+  transform-origin:50% 100%;
+}
+.chip-ear.left { left:5px; --tilt:-12deg; --wiggle:13deg }
+.chip-ear.right { right:5px; --tilt:12deg; --wiggle:-13deg }
+.chip-ear { transform:rotate(var(--tilt)) }
+.chip-ear::after {
+  content:""; position:absolute; inset:3px; background:var(--inner); border-radius:inherit;
+}
+.chip[data-animal="cat"] .chip-ear,
+.chip[data-animal="fox"] .chip-ear {
+  border:0;
+  background:var(--edge);
+  clip-path:polygon(10% 0,98% 100%,0 100%);
+}
+.chip[data-animal="cat"] .chip-ear::after,
+.chip[data-animal="fox"] .chip-ear::after { inset:2px 1px 0; clip-path:inherit }
+.chip[data-animal="cat"] .chip-ear.right,
+.chip[data-animal="fox"] .chip-ear.right { clip-path:polygon(90% 0,100% 100%,2% 100%) }
+.chip[data-animal="fox"] { --magnet:#f5b578; --edge:#955431; --inner:#ffe1ae }
+.chip[data-animal="fox"] .chip-ear { height:17px }
+.chip[data-animal="dog"] { --magnet:#e1bd9e; --edge:#8b664f; --inner:#dcae90 }
+.chip[data-animal="dog"] .chip-ear {
+  top:0; bottom:auto; height:17px; width:9px; border-radius:6px 5px 8px 8px;
+  background:#b58768; transform-origin:50% 12%;
+}
+.chip[data-animal="dog"] .chip-ear.left { left:-5px }
+.chip[data-animal="dog"] .chip-ear.right { right:-5px }
+.chip[data-animal="dog"] .chip-ear::after { display:none }
+.chip[data-animal="rabbit"] { --magnet:#d5d4ed; --edge:#797494; --inner:#e6adc7 }
+.chip[data-animal="rabbit"] .chip-ear { height:21px; width:10px; border-radius:8px 8px 4px 4px }
+.chip[data-animal="rabbit"] .chip-ear.left { left:10px }
+.chip[data-animal="rabbit"] .chip-ear.right { right:10px }
+.chip-tail {
+  left:calc(100% - 2px); bottom:4px; width:13px; height:16px;
+  border:4px solid var(--edge); border-top:0; border-left:0;
+  border-radius:0 0 11px 0; transform-origin:0 90%;
+}
+.chip:hover,.chip:focus-visible { filter:brightness(1.05) }
+@media (hover:hover) {
+  .chip:hover .chip-ear { animation:ear-wiggle .44s ease-in-out infinite }
+  .chip:hover .chip-tail { animation:tail-wag .46s ease-in-out infinite }
+}
+.chip:focus-visible .chip-ear { animation:ear-wiggle .44s ease-in-out 2 }
+.chip:focus-visible .chip-tail { animation:tail-wag .46s ease-in-out 2 }
+@keyframes ear-wiggle {
+  25% { transform:rotate(calc(var(--tilt) + var(--wiggle))) }
+  75% { transform:rotate(calc(var(--tilt) - var(--wiggle))) }
+}
+@keyframes tail-wag { 25% { transform:rotate(-17deg) } 75% { transform:rotate(17deg) } }
+.chip.ghost { position:fixed; pointer-events:none; z-index:9; transform:translate(-50%,-62%) rotate(-6deg) scale(1.13); opacity:.94 }
+.chip.pop { animation:land .2s ease-out }
+@keyframes land { from { transform:translateY(-4px) } to { transform:translateY(0) } }
+@media (max-width:540px) {
+  .hero { gap:8px }
+  .magnets { gap:1px; padding:0 }
+  .magnets span:first-child { display:none }
+  .hero p { font-size:.875rem }
+  #groups { grid-template-columns:1fr }
+}
+@media (prefers-reduced-motion:reduce) {
+  .chip.pop,.chip.is-walking .chip-paw,.chip:hover .chip-ear,.chip:hover .chip-tail,
+  .chip:focus-visible .chip-ear,.chip:focus-visible .chip-tail { animation:none }
+}
 </style>
 </head>
 <body>
 <main>
-<h1>座號分組板</h1>
-<div class="row">
-<input id="nums" aria-label="學生座號" placeholder="例如：1-30, 32, 35">
-<button class="main" id="apply">更新座號</button>
-</div>
-<p class="hint" id="msg">用逗號或空格分隔，連續座號可寫成 1-30。</p>
-<section class="box" data-g="pool">
-<div class="head"><strong style="flex:1">尚未分組</strong><span id="poolN"></span></div>
-<div class="zone" id="pool"></div>
-</section>
-<div class="row bar">
-<button class="main" id="add">新增組別</button>
-<button id="reset">全部退回未分組</button>
-</div>
-<div id="groups"></div>
+  <header class="hero">
+    <div><h1>座號分組板</h1><p>把座號磁鐵拖到各組，就能完成分組。</p></div>
+    <div class="magnets" aria-hidden="true"><span>03</span><span>12</span><span>26</span></div>
+  </header>
+  <section class="controls" aria-label="設定學生座號">
+    <label for="nums">學生座號</label>
+    <div class="row">
+      <input id="nums" placeholder="例如 1-30, 32, 35" aria-describedby="msg">
+      <button class="action main" id="apply">更新座號</button>
+    </div>
+    <p class="hint" id="msg" role="status">用逗號或空格分隔，連續座號可寫成 1-30。</p>
+  </section>
+  <section class="box pool-box" data-g="pool" aria-labelledby="pool-heading">
+    <div class="head"><strong id="pool-heading">尚未分組</strong><span class="count" id="poolN"></span></div>
+    <div class="zone" id="pool"></div>
+  </section>
+  <section aria-labelledby="group-heading">
+    <div class="group-heading">
+      <h2 id="group-heading">分組名單</h2>
+      <div class="row">
+        <button class="action" id="reset">全部退回未分組</button>
+        <button class="action main" id="add">＋ 新增組別</button>
+      </div>
+    </div>
+    <div id="groups"></div>
+  </section>
 </main>
 <script>
 const $=s=>document.querySelector(s), KEY='seat-groups';
@@ -105,29 +254,137 @@ function parse(t){
 
 function chip(n){
   const c=document.createElement('button');
-  c.className='chip';c.textContent=n;c.title='拖曳到組別';
-  const [body,tail,color]=[
-    ['M2 21C10-4 46-4 54 21C46 46 10 46 2 21Z','M50 21L67 5Q61 21 67 37Z','#ffb347'],
-    ['M2 21C8 6 40 2 56 21C40 40 8 36 2 21Z','M52 21L68 8L62 21L68 34Z','#7fd6f5'],
-    ['M3 21C3-3 52-3 52 21C52 45 3 45 3 21Z','M49 21Q70-2 66 21Q70 44 49 21Z','#ff9bb3'],
-    ['M2 21L24 3Q44 3 55 21Q44 39 24 39Z','M51 21L67 3V39Z','#b6e65c'],
-    ['M2 24Q14 0 36 4L56 21Q40 44 14 37Z','M52 21Q68 4 66 12L60 21L66 30Q68 38 52 21Z','#c9a7ff']
-  ][n%5];
-  const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 42'><path d='${tail}' fill='${color}' stroke='#07324f' stroke-opacity='.35'/><path d='${body}' fill='${color}' stroke='#07324f' stroke-opacity='.35'/><circle cx='12' cy='17' r='5.5' fill='#fff'/><circle cx='11.5' cy='17.5' r='3.8' fill='#07324f'/><circle cx='10' cy='16' r='1.6' fill='#fff'/><ellipse cx='13' cy='27' rx='4.5' ry='2.8' fill='#ff5c8a' opacity='.55'/><path d='M4 24Q7 28 10 25' fill='none' stroke='#07324f' stroke-width='1.6' stroke-linecap='round'/></svg>`;
-  const url=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`;
-  c.style.backgroundImage=url(svg);
-  const wag=matchMedia('(prefers-reduced-motion:reduce)').matches?'':`<animateTransform attributeName='transform' type='rotate' values='-18 52 21;18 52 21;-18 52 21' dur='0.18s' repeatCount='indefinite'/>`;
-  c.dataset.held=url(svg.replace("stroke-opacity='.35'/>",`stroke-opacity='.35'>${wag}</path>`).replace("r='5.5'","r='8'").replace("r='3.8'","r='6'").replace("r='1.6'","r='2.6'"));
+  c.className = 'chip';
+  c.type = 'button';
+  c.title = '拖曳到組別';
+  const animal = ['cat', 'fox', 'dog', 'rabbit'][(n + 3) % 4];
+  c.dataset.animal = animal;
+  for (const className of ['chip-ear left', 'chip-ear right', 'chip-paw left', 'chip-paw right', ...(animal === 'cat' ? ['chip-tail'] : [])]) {
+    const part = document.createElement('span');
+    part.className = className;
+    part.setAttribute('aria-hidden', 'true');
+    c.append(part);
+  }
+  const label = document.createElement('span');
+  label.className = 'chip-number';
+  label.textContent = n;
+  c.append(label);
   c.onpointerdown=e=>drag(e,n,c);
   return c;
 }
 
+const walkPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const roamingPens = [];
+let walkFrame = 0;
+let lastWalkTime = 0;
+const pauseFor = () => 0.65 + Math.random() * 1.65;
+
+function placeWalker(walker) {
+  walker.chip.style.left = Math.round(walker.x) + 'px';
+  walker.chip.style.top = Math.round(walker.y) + 'px';
+}
+
+function layoutPen(pen) {
+  const width = pen.zone.clientWidth;
+  if (!width || width === pen.width) return;
+  pen.width = width;
+  const columns = Math.max(1, Math.floor((width - 20) / 68));
+  const rows = Math.ceil(pen.walkers.length / columns);
+  const height = Math.max(155, rows * 66 + 52);
+  pen.zone.style.height = height + 'px';
+  pen.maxX = Math.max(8, width - 63);
+  pen.maxY = height - 58;
+  const spacing = columns > 1 ? (pen.maxX - 18) / (columns - 1) : 0;
+  pen.walkers.forEach((walker, index) => {
+    walker.x = columns === 1 ? Math.max(8, (width - 46) / 2) : 10 + (index % columns) * spacing;
+    walker.y = 22 + Math.floor(index / columns) * 66;
+    walker.target = null;
+    walker.pause = pauseFor();
+    placeWalker(walker);
+  });
+}
+
+function registerPen(zone, animals) {
+  if (!animals.length) return;
+  zone.classList.add('is-roaming');
+  const walkers = animals.map(chip => {
+    const walker = {chip, hovered:false, focused:false, speed:19 + Math.random() * 14};
+    chip.addEventListener('pointerenter', () => { walker.hovered = true; });
+    chip.addEventListener('pointerleave', () => { walker.hovered = false; });
+    chip.addEventListener('focus', () => { walker.focused = true; });
+    chip.addEventListener('blur', () => { walker.focused = false; });
+    return walker;
+  });
+  roamingPens.push({zone, walkers, width:0});
+}
+
+function stroll(pen, walker, elapsed) {
+  if (!elapsed || walker.hovered || walker.focused || walker.chip.dataset.dragging) return false;
+  if (!walker.target) {
+    walker.pause -= elapsed;
+    if (walker.pause > 0) return false;
+    walker.target = {
+      x:8 + Math.random() * (pen.maxX - 8),
+      y:22 + Math.random() * (pen.maxY - 22)
+    };
+  }
+  const dx = walker.target.x - walker.x;
+  const dy = walker.target.y - walker.y;
+  const remaining = Math.hypot(dx, dy);
+  if (remaining < 1) {
+    walker.target = null;
+    walker.pause = pauseFor();
+    return false;
+  }
+  const step = Math.min(1, elapsed * walker.speed / remaining);
+  const x = walker.x + dx * step;
+  const y = walker.y + dy * step;
+  const blocked = pen.walkers.some(other => other !== walker && Math.abs(other.x - x) < 54 && Math.abs(other.y - y) < 57);
+  if (blocked) {
+    walker.target = null;
+    walker.pause = pauseFor();
+    return false;
+  }
+  walker.x = x;
+  walker.y = y;
+  placeWalker(walker);
+  return true;
+}
+
+function walkPens(time) {
+  const elapsed = lastWalkTime ? Math.min((time - lastWalkTime) / 1000, 0.05) : 0;
+  lastWalkTime = time;
+  for (const pen of roamingPens) {
+    if (!pen.width) continue;
+    for (const walker of pen.walkers) {
+      walker.chip.classList.toggle('is-walking', stroll(pen, walker, elapsed));
+    }
+  }
+  walkFrame = requestAnimationFrame(walkPens);
+}
+
+function updateWalking() {
+  cancelAnimationFrame(walkFrame);
+  lastWalkTime = 0;
+  for (const pen of roamingPens) {
+    layoutPen(pen);
+    for (const walker of pen.walkers) walker.chip.classList.remove('is-walking');
+  }
+  if (roamingPens.length && !walkPreference.matches) walkFrame = requestAnimationFrame(walkPens);
+}
+
+new ResizeObserver(() => {
+  for (const pen of roamingPens) layoutPen(pen);
+}).observe($('#groups'));
+walkPreference.addEventListener('change', updateWalking);
+
 function render(){
+  roamingPens.length = 0;
   const box=$('#groups');box.innerHTML='';
   S.groups.forEach(g=>{
     const el=document.createElement('section');
     el.className='box';el.dataset.g=g.id;
-    el.innerHTML='<div class="head"><input aria-label="組別名稱"><span></span><button aria-label="刪除組別">✕</button></div><div class="zone"></div>';
+    el.innerHTML='<div class="head"><input aria-label="組別名稱"><span class="count"></span><button type="button" class="remove-group" aria-label="刪除組別">✕</button></div><div class="zone"></div>';
     const name=el.querySelector('input');
     name.value=g.name;
     name.oninput=()=>{g.name=name.value;save()};
@@ -138,20 +395,26 @@ function render(){
     };
     const mine=S.students.filter(n=>S.at[n]===g.id);
     el.querySelector('span').textContent=mine.length+' 人';
-    el.querySelector('.zone').append(...mine.map(chip));
+    const zone = el.querySelector('.zone');
+    const animals = mine.map(chip);
+    zone.append(...animals);
     box.append(el);
+    registerPen(zone, animals);
   });
   const free=S.students.filter(n=>!S.at[n]);
   $('#pool').replaceChildren(...free.map(chip));
   $('#poolN').textContent=free.length+' 人';
+  updateWalking();
   save();
 }
 
 function drag(e,n,c){
   if(e.button)return;
   e.preventDefault();
-  const g=c.cloneNode(true);g.classList.add('ghost');g.style.backgroundImage=g.dataset.held;document.body.append(g);
+  c.classList.remove('is-walking');
+  const g=c.cloneNode(true);g.classList.add('ghost');document.body.append(g);
   c.style.opacity=.3;
+  c.dataset.dragging = 'true';
   let over=null,y=e.clientY,x=e.clientX;
   const update=()=>{
     g.style.left=x+'px';g.style.top=y+'px';
